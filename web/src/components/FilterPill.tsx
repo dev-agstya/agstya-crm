@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./Icon";
 import { useClickOutside } from "../lib/useClickOutside";
+import { Input } from "@/components/ui/input";
 
 /**
  * A filter that states its own value.
@@ -135,13 +136,13 @@ export function FilterPill({
       {open && (
         <div role="listbox"
           className="absolute left-0 top-full z-menu mt-1.5 max-h-[19rem] w-60
-            overflow-hidden rounded-card border border-line bg-white shadow-pop
+            overflow-hidden rounded-lg border border-border bg-popover shadow-md
             animate-slide-up">
           {canSearch && (
-            <div className="border-b border-line p-2">
-              <input
+            <div className="border-b border-border/70 p-2">
+              <Input
                 autoFocus
-                className="input text-[13px]"
+                className="h-8 text-[13px]"
                 placeholder={`Search ${label.toLowerCase()}…`}
                 value={q}
                 onChange={(e) => setQ(e.target.value)}

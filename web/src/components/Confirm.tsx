@@ -2,14 +2,16 @@ import { create } from "zustand";
 import { useEffect, useState } from "react";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -88,14 +90,14 @@ export function ConfirmHost() {
   const danger = !!current?.danger;
 
   return (
-    <Dialog
+    <AlertDialog
       open={!!current}
       onOpenChange={(open) => {
         if (!open) settle(false);
       }}
     >
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader className="flex flex-row items-start gap-3 text-left">
+      <AlertDialogContent className="sm:max-w-md">
+        <AlertDialogHeader className="flex flex-row items-start gap-3 text-left">
           <div
             className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
               danger
@@ -110,14 +112,14 @@ export function ConfirmHost() {
             )}
           </div>
           <div className="space-y-1">
-            <DialogTitle>
+            <AlertDialogTitle>
               {current?.title || (danger ? "Are you sure?" : "Please confirm")}
-            </DialogTitle>
-            <DialogDescription className="whitespace-pre-line">
+            </AlertDialogTitle>
+            <AlertDialogDescription className="whitespace-pre-line">
               {current?.message}
-            </DialogDescription>
+            </AlertDialogDescription>
           </div>
-        </DialogHeader>
+        </AlertDialogHeader>
 
         {prompt && (
           <div className="space-y-1.5 pt-2">
@@ -139,20 +141,22 @@ export function ConfirmHost() {
           </div>
         )}
 
-        <DialogFooter className="gap-2 sm:gap-0">
-          <Button type="button" variant="outline" onClick={() => settle(false)}>
+        <AlertDialogFooter className="gap-2 sm:gap-0">
+          <AlertDialogCancel onClick={() => settle(false)}>
             {current?.cancelLabel || "Cancel"}
-          </Button>
-          <Button
-            type="button"
-            variant={danger ? "destructive" : "default"}
+          </AlertDialogCancel>
+          <AlertDialogAction
+            className={buttonVariants({ variant: danger ? "destructive" : "default" })}
             disabled={!ready}
-            onClick={() => settle(prompt ? text.trim() : true)}
+            onClick={(e) => {
+              e.preventDefault();
+              settle(prompt ? text.trim() : true);
+            }}
           >
             {current?.confirmLabel || (danger ? "Delete" : "Confirm")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

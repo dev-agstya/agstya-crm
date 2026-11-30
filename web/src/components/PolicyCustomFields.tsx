@@ -10,6 +10,9 @@
 // page, and both forms follow that order.
 
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
 import { FormField } from "./shared/FormSection";
 import { DateInput } from "./DateInput";
 import { SearchSelect } from "./SearchSelect";
@@ -67,35 +70,56 @@ export function CustomFieldInput({ spec, value, onChange }: {
   switch (spec.type) {
     case "textarea":
       return (
-        <textarea className="input" rows={2} value={(value as string) ?? ""}
-          onChange={(e) => onChange(e.target.value || undefined)} />
+        <Textarea
+          rows={2}
+          value={(value as string) ?? ""}
+          onChange={(e) => onChange(e.target.value || undefined)}
+        />
       );
     case "amount":
       return (
-        <input type="number" step="0.01" min="0" className="input"
+        <Input
+          type="number"
+          step="0.01"
+          min="0"
           placeholder="₹"
           value={value != null ? String((value as number) / 100) : ""}
-          onChange={(e) => onChange(e.target.value === "" ? undefined
-            : rupeesToPaise(parseFloat(e.target.value)))} />
+          onChange={(e) =>
+            onChange(
+              e.target.value === ""
+                ? undefined
+                : rupeesToPaise(parseFloat(e.target.value))
+            )
+          }
+        />
       );
     case "number":
       return (
-        <input type="number" className="input"
+        <Input
+          type="number"
           value={value != null ? String(value) : ""}
-          onChange={(e) => onChange(e.target.value === "" ? undefined
-            : parseFloat(e.target.value))} />
+          onChange={(e) =>
+            onChange(
+              e.target.value === "" ? undefined : parseFloat(e.target.value)
+            )
+          }
+        />
       );
     case "date":
       return (
-        <DateInput value={(value as string) ?? ""}
-          onChange={(v) => onChange(v || undefined)} />
+        <DateInput
+          value={(value as string) ?? ""}
+          onChange={(v) => onChange(v || undefined)}
+        />
       );
     case "checkbox":
       return (
-        <label className="flex h-[38px] items-center gap-2 text-sm text-slate-600">
-          <input type="checkbox" checked={!!value}
-            onChange={(e) => onChange(e.target.checked || undefined)} />
-          Yes
+        <label className="flex h-9 cursor-pointer items-center gap-2 text-sm text-foreground">
+          <Checkbox
+            checked={!!value}
+            onCheckedChange={(checked) => onChange(!!checked || undefined)}
+          />
+          <span>Yes</span>
         </label>
       );
     case "select":
@@ -111,18 +135,22 @@ export function CustomFieldInput({ spec, value, onChange }: {
     case "multi_select": {
       const arr = Array.isArray(value) ? (value as string[]) : [];
       return (
-        <div className="flex flex-wrap gap-1.5 py-1.5">
+        <div className="flex flex-wrap gap-1.5 py-1">
           {spec.options.map((o) => {
             const on = arr.includes(o);
             return (
-              <button type="button" key={o}
-                className={`rounded-full border px-3 py-1 text-xs transition ${on
-                  ? "border-ink bg-slate-100 text-slate-900"
-                  : "border-slate-300 text-slate-500 hover:border-slate-300"}`}
-                onClick={() => onChange(
-                  on ? arr.filter((x) => x !== o) : [...arr, o])}>
+              <Button
+                type="button"
+                key={o}
+                variant={on ? "default" : "outline"}
+                size="sm"
+                className="h-7 rounded-full px-3 text-xs"
+                onClick={() =>
+                  onChange(on ? arr.filter((x) => x !== o) : [...arr, o])
+                }
+              >
                 {o}
-              </button>
+              </Button>
             );
           })}
         </div>

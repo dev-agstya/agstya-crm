@@ -184,13 +184,22 @@ export default function FinanceReportsPage() {
             options={(insurers.data?.items ?? []).map((i) => ({
               value: i.id, label: i.name }))} />
         </div>
-        <select className="select h-10 w-44"
-          value={categoryKey}
-          onChange={(e) => setCategoryKey(e.target.value)}>
-          <option value="">All categories</option>
-          {(cats.data ?? []).map((c) => (
-            <option key={c.key} value={c.key}>{c.label}</option>))}
-        </select>
+        <Select
+          value={categoryKey || "all"}
+          onValueChange={(v) => setCategoryKey(v === "all" ? "" : v)}
+        >
+          <SelectTrigger className="h-10 w-44 bg-card text-xs">
+            <SelectValue placeholder="All categories" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All categories</SelectItem>
+            {(cats.data ?? []).map((c) => (
+              <SelectItem key={c.key} value={c.key}>
+                {c.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <div className="w-52">
           <SearchSelect value={partnerId} onChange={setPartnerId}
             triggerClassName="h-10"

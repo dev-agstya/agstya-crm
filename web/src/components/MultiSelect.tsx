@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Icon } from "./Icon";
+import { Input } from "@/components/ui/input";
 
 export interface MultiSelectOption {
   value: string;
@@ -167,16 +168,16 @@ export function MultiSelect({
 
       {open && (
         <div className="absolute z-menu mt-1 w-full overflow-hidden
-          rounded-control border border-line bg-white shadow-pop">
-          <div className="border-b border-line p-2">
+          rounded-md border border-border bg-popover shadow-md">
+          <div className="border-b border-border/70 p-2">
             <div className="relative">
               <span className="pointer-events-none absolute left-2.5 top-1/2
-                -translate-y-1/2 text-slate-500">
+                -translate-y-1/2 text-muted-foreground">
                 <Icon.Search size={14} />
               </span>
-              <input
+              <Input
                 ref={inputRef}
-                className="input w-full pl-8 text-sm"
+                className="h-8 w-full pl-8 text-sm"
                 value={query}
                 placeholder={searchPlaceholder}
                 autoComplete="off"

@@ -1,7 +1,16 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { targetsApi } from "../api/endpoints";
-import { ErrorState, EmptyState, PageLoader } from "./ui";
+import { ErrorState } from "./shared/ErrorState";
+import { EmptyState } from "./shared/EmptyState";
+import { PageLoader } from "./ui";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { GroupedBars } from "./finance/charts";
 import { formatINR } from "../lib/format";
 import { canSeeProfitTargets } from "../lib/targets";
@@ -135,13 +144,23 @@ export function AnalyticsBody({ assigneeId }: { assigneeId: string }) {
               gap-2">
               <p className="text-sm font-semibold text-slate-700">
                 Last 6 months vs target</p>
-              <select className="select h-8 py-0 text-xs" value={metric}
-                onChange={(e) => setMetric(e.target.value as TargetMetric)}>
-                {METRICS.filter((m) =>
-                  canSeeProfit || m.value !== "house_profit").map((m) => (
-                  <option key={m.value} value={m.value}>{m.label}</option>
-                ))}
-              </select>
+              <Select
+                value={metric}
+                onValueChange={(v) => setMetric(v as TargetMetric)}
+              >
+                <SelectTrigger className="h-8 w-36 bg-card text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {METRICS.filter(
+                    (m) => canSeeProfit || m.value !== "house_profit"
+                  ).map((m) => (
+                    <SelectItem key={m.value} value={m.value}>
+                      {m.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <GroupedBars format={fmt}
               data={d.trend.map((t) => ({

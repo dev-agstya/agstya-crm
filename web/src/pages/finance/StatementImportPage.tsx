@@ -6,7 +6,6 @@ import { apiError } from "../../api/client";
 import { Check, ChevronRight, Edit, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -431,14 +430,22 @@ function UploadStep({
 
       <FormField label="Statement file" required
         hint="CSV or Excel, straight from your bank. Up to 2,000 rows.">
-        <Input ref={fileRef} type="file" className="h-9 py-1.5"
+        <input ref={fileRef} type="file" className="hidden"
           accept=".csv,.xlsx,.xls,text/csv"
           onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
-        {file && (
-          <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
-            <Check className="h-3.5 w-3.5" /> {file.name}
-          </span>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="button" variant="outline" size="sm"
+            onClick={() => fileRef.current?.click()}>
+            {file ? "Change file" : "Choose statement file"}
+          </Button>
+          {file ? (
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+              <Check className="h-3.5 w-3.5" /> {file.name}
+            </span>
+          ) : (
+            <span className="text-xs text-muted-foreground">No file selected</span>
+          )}
+        </div>
       </FormField>
 
       <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-600">

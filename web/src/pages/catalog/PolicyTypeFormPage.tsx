@@ -117,7 +117,7 @@ function FieldsEditor({ fields, onChange }: {
       {fields.map((f, i) => (
         <div key={i} className="rounded-control border border-line bg-white p-3 shadow-xs hover:border-line-soft transition-colors">
           <div className="flex flex-wrap items-center gap-2">
-            <input className="input min-w-[140px] flex-1 text-sm font-medium" placeholder="Field label (e.g. Engine Number)"
+            <Input className="min-w-[140px] flex-1 text-sm font-medium" placeholder="Field label (e.g. Engine Number)"
               value={f.label}
               onChange={(e) => update(i, { label: e.target.value })} />
             <div className="w-36 shrink-0">
@@ -158,12 +158,12 @@ function FieldsEditor({ fields, onChange }: {
               onChange={(e) => update(i, { hint: e.target.value })} />
             {NUMERIC_TYPES.includes(f.type) && (
               <>
-                <input type="number" className="input max-w-[100px] text-xs"
+                <Input type="number" className="h-8 max-w-[100px] text-xs"
                   placeholder="Min" value={f.min_value ?? ""}
                   onChange={(e) => update(i, {
                     min_value: e.target.value === "" ? null
                       : parseFloat(e.target.value) })} />
-                <input type="number" className="input max-w-[100px] text-xs"
+                <Input type="number" className="h-8 max-w-[100px] text-xs"
                   placeholder="Max" value={f.max_value ?? ""}
                   onChange={(e) => update(i, {
                     max_value: e.target.value === "" ? null
@@ -363,7 +363,7 @@ function DocsEditor({ docs, onChange }: {
       {docs.map((d, i) => (
         <div key={i} className="flex items-center gap-2 rounded-control border
           border-line p-2.5">
-          <input className="input flex-1" placeholder="Document name (e.g. RC book)"
+          <Input className="flex-1" placeholder="Document name (e.g. RC book)"
             value={d.label}
             onChange={(e) => update(i, { label: e.target.value })} />
           <label className="flex items-center gap-1 whitespace-nowrap text-xs

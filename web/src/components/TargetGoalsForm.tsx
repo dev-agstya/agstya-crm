@@ -4,6 +4,7 @@ import { targetsApi } from "../api/endpoints";
 import { apiError } from "../api/client";
 import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Avatar } from "./ui";
 import { Icon } from "./Icon";
 import { toast } from "./Toast";
@@ -443,10 +444,16 @@ function GoalBlock({ def, value, lastMonth, prevLabel, onChange }: {
         )}
       </div>
 
-      <input type="number" min="0" step={def.money ? "0.01" : "1"}
-        className="input mt-2 tabular-nums" placeholder="No goal"
+      <Input
+        type="number"
+        min="0"
+        step={def.money ? "0.01" : "1"}
+        className="mt-2 h-9 tabular-nums"
+        placeholder="No goal"
         aria-label={`${def.label} goal`}
-        value={value} onChange={(e) => onChange(e.target.value)} />
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
 
       {picks.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5">

@@ -7,8 +7,10 @@ import {
 } from "../../api/endpoints";
 import { apiError } from "../../api/client";
 import { FormPage } from "../../components/RecordPage";
-import { Field, FileUpload, Toggle } from "../../components/ui";
+import { FileUpload, Toggle } from "../../components/ui";
+import { FormField } from "../../components/shared/FormSection";
 import { Button } from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
 import { Plus } from "lucide-react";
 import { Icon } from "../../components/Icon";
 import { DateInput } from "../../components/DateInput";
@@ -571,19 +573,19 @@ export default function PolicyFormPage() {
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
               1. Policy Classification & Provider
             </h3>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 items-end">
               {!isPartner && (
-                <Field label="Broker" required>
+                <FormField label="Broker" required>
                   <SearchSelect
                     options={(brokers.data ?? []).map((b) => ({
                       value: b.id, label: `${b.name} (${b.short_code})` }))}
                     value={form.broker_id}
                     placeholder="Select broker…"
                     onChange={(v) => setForm({ ...form, broker_id: v })} />
-                </Field>
+                </FormField>
               )}
 
-              <Field label="Policy type" required>
+              <FormField label="Policy type" required>
                 <SearchSelect
                   options={allCats.map((c) => ({ value: c.key, label: c.label }))}
                   value={form.category_key}
@@ -596,22 +598,22 @@ export default function PolicyFormPage() {
                     No rate card rule found for this broker & type — enter commission % below.
                   </span>
                 )}
-              </Field>
+              </FormField>
 
-              <Field label="Insurer" required>
+              <FormField label="Insurer" required>
                 <SearchSelect
                   options={(insurers.data?.items ?? []).map((i) => ({
                     value: i.id, label: i.name, sub: i.code }))}
                   value={form.insurer_id}
                   placeholder="Select insurer…"
                   onChange={(v) => setForm({ ...form, insurer_id: v })} />
-              </Field>
+              </FormField>
             </div>
 
             {levels.length > 0 && (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 mt-4 pt-3 border-t border-line-soft">
                 {levels.map((lvl, i) => (
-                  <Field key={i} label={i === 0 ? "Sub-type" : `Sub-type ${i + 1}`}>
+                  <FormField key={i} label={i === 0 ? "Sub-type" : `Sub-type ${i + 1}`}>
                     <SearchSelect
                       options={lvl.options.map((n) => ({ value: n.key, label: n.label }))}
                       value={lvl.value}
@@ -619,7 +621,7 @@ export default function PolicyFormPage() {
                       allowClear
                       onChange={(v) => setLevel(i, v || "")}
                     />
-                  </Field>
+                  </FormField>
                 ))}
               </div>
             )}
@@ -631,7 +633,7 @@ export default function PolicyFormPage() {
               2. Customer & Partner Attribution
             </h3>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Customer" required>
+              <FormField label="Customer" required>
                 <CustomerPicker
                   value={form.customer_id}
                   displayName={form.customer_name}
@@ -640,10 +642,10 @@ export default function PolicyFormPage() {
                   onAddNew={has("manage_customers")
                     ? () => setAddingCustomer(true) : undefined}
                 />
-              </Field>
+              </FormField>
 
               {!isPartner && (
-                <Field
+                <FormField
                   label="Channel Partner"
                   tooltip="Assigning a partner credits commission to their partner wallet."
                 >
@@ -661,7 +663,7 @@ export default function PolicyFormPage() {
                     onAddNew={has("manage_partners")
                       ? () => setAddingPartner(true) : undefined}
                     addNewLabel="Add Channel Partner" />
-                </Field>
+                </FormField>
               )}
             </div>
           </div>
@@ -671,9 +673,9 @@ export default function PolicyFormPage() {
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
               3. Policy Coverage & Premiums
             </h3>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <Field label="Policy number" required>
-                <input className="input" value={form.policy_number} required
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 items-end">
+              <FormField label="Policy number" required>
+                <Input value={form.policy_number} required
                   placeholder="e.g. POL-2026-9901"
                   onChange={(e) => setForm({ ...form, policy_number: e.target.value })} />
                 {numberVerdict && !numberVerdict.available && (
@@ -687,49 +689,49 @@ export default function PolicyFormPage() {
                     <Icon.Check size={13} /> Available
                   </span>
                 )}
-              </Field>
+              </FormField>
 
-              <Field label="Gross Premium (incl. GST) (₹)" required>
-                <input type="number" step="0.01" className="input" value={form.premium}
+              <FormField label="Gross Premium (incl. GST) (₹)" required>
+                <Input type="number" step="0.01" value={form.premium}
                   required placeholder="0.00"
                   onChange={(e) => setForm({ ...form, premium: e.target.value })} />
-              </Field>
+              </FormField>
 
-              <Field
+              <FormField
                 label="Premium before tax (₹)"
                 tooltip="Auto-calculated net of 18% GST. Edit if the insurer calculates commission on a specific net base amount."
               >
-                <input type="number" step="0.01" className="input"
+                <Input type="number" step="0.01"
                   value={form.commissionable}
                   placeholder="Premium before tax"
                   onChange={(e) => {
                     setCommTouched(true);
                     setForm({ ...form, commissionable: e.target.value });
                   }} />
-              </Field>
+              </FormField>
 
-              <Field label="Sum Insured (₹)">
-                <input type="number" step="0.01" className="input"
+              <FormField label="Sum Insured (₹)">
+                <Input type="number" step="0.01"
                   value={form.sum_insured} placeholder="Optional"
                   onChange={(e) => setForm({ ...form, sum_insured: e.target.value })} />
-              </Field>
+              </FormField>
 
-              <Field label="Start date" required>
+              <FormField label="Start date" required>
                 <DateInput value={form.start_date} required
                   onChange={(v) => setForm((f) => ({
                     ...f,
                     start_date: v,
                     expiry_date: !expiryTouched && v ? oneYearExpiry(v) : f.expiry_date,
                   }))} />
-              </Field>
+              </FormField>
 
-              <Field label="Expiry date" required>
+              <FormField label="Expiry date" required>
                 <DateInput value={form.expiry_date} required
                   onChange={(v) => {
                     setExpiryTouched(true);
                     setForm((f) => ({ ...f, expiry_date: v }));
                   }} />
-              </Field>
+              </FormField>
             </div>
           </div>
 
@@ -747,14 +749,14 @@ export default function PolicyFormPage() {
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
               5. Policy Documents & Uploads
             </h3>
-            <Field label="Policy PDF document" required>
+            <FormField label="Policy PDF document" required>
               <FileUpload
                 file={pdfFile}
                 onChange={setPdfFile}
                 accept="application/pdf,.pdf"
                 hint="Official policy document issued by insurer (PDF up to 20 MB)"
               />
-            </Field>
+            </FormField>
             <RequiredDocuments docs={requiredDocs} docFiles={docFiles}
               setDocFiles={setDocFiles} />
           </div>
@@ -768,7 +770,7 @@ export default function PolicyFormPage() {
               4. Premium Settlement & Commission Rates
             </h3>
             <div className="space-y-4">
-              <Field
+              <FormField
                 label="Policy Premium Paid By"
                 required
                 tooltip="Who paid the insurer. Drives whether customer or insurer owes the agency."
@@ -778,14 +780,14 @@ export default function PolicyFormPage() {
                   value={form.payer}
                   onChange={(v) => setForm({ ...form, payer: v || "customer" })}
                 />
-              </Field>
+              </FormField>
 
               {!isPartner && !form.partner_id && (
-                <Field
+                <FormField
                   label="Customer Discount"
                   tooltip="Direct discount given to the customer, borne by the agency."
                 >
-                  <div className="flex items-center gap-2.5 h-10">
+                  <div className="flex items-center gap-2.5 h-9">
                     <Toggle
                       checked={discountOn}
                       label="Apply a discount"
@@ -799,46 +801,46 @@ export default function PolicyFormPage() {
                     </span>
                   </div>
                   {discountOn && (
-                    <input type="number" step="0.01" min="0"
-                      className="input mt-2"
+                    <Input type="number" step="0.01" min="0"
+                      className="mt-2"
                       value={form.discount_value}
                       placeholder="Discount amount (₹) — e.g. 500"
                       onChange={(e) =>
                         setForm({ ...form, discount_value: e.target.value })} />
                   )}
-                </Field>
+                </FormField>
               )}
 
               {!isPartner && (
-                <Field
+                <FormField
                   label="Received Commission %"
                   required
                   tooltip="Percentage received from insurer. Auto-filled from rate card or overridden manually."
                 >
-                  <input type="number" step="0.01" min="0" className="input"
+                  <Input type="number" step="0.01" min="0"
                     value={form.agency_value} placeholder={agencyPlaceholder}
                     required
                     onChange={(e) => {
                       setAgencyTouched(true);
                       setForm({ ...form, agency_value: e.target.value });
                     }} />
-                </Field>
+                </FormField>
               )}
 
               {!isPartner && form.partner_id && (
-                <Field
+                <FormField
                   label="Paid Commission %"
                   required
                   tooltip="Percentage paid out to the channel partner from this policy."
                 >
-                  <input type="number" step="0.01" min="0" className="input"
+                  <Input type="number" step="0.01" min="0"
                     value={form.partner_value} placeholder={partnerPlaceholder}
                     required
                     onChange={(e) => {
                       setPartnerTouched(true);
                       setForm({ ...form, partner_value: e.target.value });
                     }} />
-                </Field>
+                </FormField>
               )}
             </div>
 

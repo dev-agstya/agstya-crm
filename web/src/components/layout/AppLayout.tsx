@@ -12,6 +12,7 @@ import { TopBar } from "./TopBar";
 import { NAV, canAccess } from "../../lib/access";
 import type { Gate, NavItem } from "../../lib/access";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { toast } from "../Toast";
 
@@ -68,10 +69,11 @@ function SidebarNav({
       </div>
 
       {/* Navigation — stays mounted across route changes so scroll position is preserved */}
-      <nav
-        aria-label="Primary"
-        className="flex-1 space-y-5 overflow-y-auto px-3 py-4"
-      >
+      <ScrollArea className="flex-1">
+        <nav
+          aria-label="Primary"
+          className="space-y-5 px-3 py-4"
+        >
         {sections.map((section) => (
           <div key={section.title} className="space-y-1">
             {!isRail && (
@@ -199,7 +201,8 @@ function SidebarNav({
             })}
           </div>
         ))}
-      </nav>
+        </nav>
+      </ScrollArea>
 
       {/* Collapse toggle (desktop only) */}
       <div className="hidden border-t border-border p-2 lg:block">
