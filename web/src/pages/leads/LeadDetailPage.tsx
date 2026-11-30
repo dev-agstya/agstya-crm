@@ -37,6 +37,7 @@ export default function LeadDetailPage() {
   const qc = useQueryClient();
   const { user } = useAuth();
   const isInhouse = user?.account_type !== "channel_partner";
+  const canDelete = user?.account_type !== "employee";
 
   const [comment, setComment] = useState("");
 
@@ -156,26 +157,28 @@ export default function LeadDetailPage() {
             >
               <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-8 border-destructive/30 text-xs text-destructive hover:bg-destructive/10"
-              onClick={async () => {
-                if (
-                  await confirmDialog({
-                    title: `Delete ${d.name}?`,
-                    message:
-                      "The lead and its follow-ups are removed. This cannot be undone.",
-                    confirmLabel: "Delete lead",
-                    danger: true,
-                  })
-                )
-                  remove.mutate();
-              }}
-            >
-              <Trash2 className="mr-1.5 h-3.5 w-3.5" /> Delete
-            </Button>
+            {canDelete && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 border-destructive/30 text-xs text-destructive hover:bg-destructive/10"
+                onClick={async () => {
+                  if (
+                    await confirmDialog({
+                      title: `Delete ${d.name}?`,
+                      message:
+                        "The lead and its follow-ups are removed. This cannot be undone.",
+                      confirmLabel: "Delete lead",
+                      danger: true,
+                    })
+                  )
+                    remove.mutate();
+                }}
+              >
+                <Trash2 className="mr-1.5 h-3.5 w-3.5" /> Delete
+              </Button>
+            )}
           </div>
         )
       }

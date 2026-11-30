@@ -156,7 +156,7 @@ function RewardPanel({
           {seesAgency && (
             <tr className="border-b border-line/70">
               <td className="px-4 py-2.5">
-                <p className="text-sm text-slate-700">Agency reward</p>
+                <p className="text-sm text-slate-700">Received Commission</p>
                 <p className="text-xs text-slate-500">
                   {rate(reward.agency_basis, reward.agency_value)} {of}
                 </p>
@@ -193,7 +193,7 @@ function RewardPanel({
                 <p className="text-sm font-semibold text-slate-900">
                   House keeps</p>
                 <p className="text-xs text-slate-500">
-                  agency reward{hasPartner ? " − partner share" : ""}
+                  received commission{hasPartner ? " − paid commission" : ""}
                 </p>
               </td>
               <td className="num border-t-2 border-ink/80 px-4 py-2.5">

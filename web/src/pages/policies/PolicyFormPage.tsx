@@ -67,12 +67,29 @@ const EMPTY_FORM = {
  * purpose: they exist so a half-filled policy is not lost, and turning them into
  * pages would navigate away from the very state they protect.
  */
+function oneYearExpiry(startIso: string): string {
+  if (!startIso) return "";
+  const [y, m, d] = startIso.split("-").map(Number);
+  if (!y || !m || !d) return "";
+  const dt = new Date(y, m - 1, d);
+  dt.setFullYear(dt.getFullYear() + 1);
+  dt.setDate(dt.getDate() - 1);
+  const yy = dt.getFullYear();
+  const mm = String(dt.getMonth() + 1).padStart(2, "0");
+  const dd = String(dt.getDate()).padStart(2, "0");
+  return `${yy}-${mm}-${dd}`;
+}
+
 export default function PolicyFormPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [search] = useSearchParams();
   const { has, user } = useAuth();
   const isPartner = user?.account_type === "channel_partner";
+  const canSeeProfit =
+    user?.account_type === "owner" ||
+    has("view_agency_profit") ||
+    has("view_finance_overview");
 
   /*
     BOOKING A POLICY OUT OF AN ACCEPTED QUOTE REQUEST.
@@ -107,8 +124,15 @@ export default function PolicyFormPage() {
   // and a re-render must not undo their edit.
   const prefilled = useRef(false);
 
-  const [form, setForm] = useState({
-    ...EMPTY_FORM, start_date: todayInput() });
+  const [form, setForm] = useState(() => {
+    const start = todayInput();
+    return {
+      ...EMPTY_FORM,
+      start_date: start,
+      expiry_date: oneYearExpiry(start),
+    };
+  });
+  const [expiryTouched, setExpiryTouched] = useState(false);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [commTouched, setCommTouched] = useState(false);
   // Reward % fields auto-fill from the rate card until the user types their
@@ -692,12 +716,19 @@ export default function PolicyFormPage() {
 
               <Field label="Start date" required>
                 <DateInput value={form.start_date} required
-                  onChange={(v) => setForm({ ...form, start_date: v })} />
+                  onChange={(v) => setForm((f) => ({
+                    ...f,
+                    start_date: v,
+                    expiry_date: !expiryTouched && v ? oneYearExpiry(v) : f.expiry_date,
+                  }))} />
               </Field>
 
               <Field label="Expiry date" required>
                 <DateInput value={form.expiry_date} required
-                  onChange={(v) => setForm({ ...form, expiry_date: v })} />
+                  onChange={(v) => {
+                    setExpiryTouched(true);
+                    setForm((f) => ({ ...f, expiry_date: v }));
+                  }} />
               </Field>
             </div>
           </div>
@@ -780,7 +811,7 @@ export default function PolicyFormPage() {
 
               {!isPartner && (
                 <Field
-                  label="Agency Commission %"
+                  label="Received Commission %"
                   required
                   tooltip="Percentage received from insurer. Auto-filled from rate card or overridden manually."
                 >
@@ -796,7 +827,7 @@ export default function PolicyFormPage() {
 
               {!isPartner && form.partner_id && (
                 <Field
-                  label="Partner Commission %"
+                  label="Paid Commission %"
                   required
                   tooltip="Percentage paid out to the channel partner from this policy."
                 >
@@ -828,14 +859,14 @@ export default function PolicyFormPage() {
                     </span>
                   </div>
                   <div className="flex items-center justify-between p-2 rounded bg-white border border-line-soft">
-                    <span className="text-slate-500">Agency Commission</span>
+                    <span className="text-slate-500">Received Commission</span>
                     <span className="font-semibold text-money-in">
                       +{formatINR(rupeesToPaise(preview.agency))}
                     </span>
                   </div>
                   {form.partner_id && (
                     <div className="flex items-center justify-between p-2 rounded bg-white border border-line-soft">
-                      <span className="text-slate-500">Partner Payout</span>
+                      <span className="text-slate-500">Paid Commission</span>
                       <span className="font-semibold text-slate-800">
                         {formatINR(rupeesToPaise(preview.partner))}
                       </span>
@@ -849,22 +880,26 @@ export default function PolicyFormPage() {
                       </span>
                     </div>
                   )}
-                  <div className="flex items-center justify-between p-2.5 rounded bg-white border border-line font-medium text-sm">
-                    <span className="text-slate-700 font-semibold">Net House Profit</span>
-                    <span className={`font-bold ${preview.house < 0 ? "text-money-out" : "text-slate-900"}`}>
-                      {formatINR(rupeesToPaise(preview.house))}
-                    </span>
-                  </div>
+                  {canSeeProfit && (
+                    <div className="flex items-center justify-between p-2.5 rounded bg-white border border-line font-medium text-sm">
+                      <span className="text-slate-700 font-semibold">Net House Profit</span>
+                      <span className={`font-bold ${preview.house < 0 ? "text-money-out" : "text-slate-900"}`}>
+                        {formatINR(rupeesToPaise(preview.house))}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
           </div>
 
           {/* Quick Helper Note */}
-          <div className="rounded-control border border-line-soft bg-white p-3.5 text-xs text-slate-500 space-y-1">
-            <p className="font-medium text-slate-700">Instant Ledger Entry</p>
-            <p>Creating this policy immediately enters debtor/creditor ledger transactions and updates live agency profit.</p>
-          </div>
+          {canSeeProfit && (
+            <div className="rounded-control border border-line-soft bg-white p-3.5 text-xs text-slate-500 space-y-1">
+              <p className="font-medium text-slate-700">Instant Ledger Entry</p>
+              <p>Creating this policy immediately enters debtor/creditor ledger transactions and updates live agency profit.</p>
+            </div>
+          )}
         </div>
       </div>
     </div>

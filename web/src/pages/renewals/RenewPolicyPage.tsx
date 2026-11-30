@@ -541,7 +541,7 @@ function RenewForm({
                 )}
 
               {!isPartner && (
-                <FormField label="Agency Commission %">
+                <FormField label="Received Commission %">
                   <Input
                     type="number"
                     step="0.01"
@@ -553,7 +553,7 @@ function RenewForm({
               )}
 
               <FormField
-                label={isPartner ? "Your reward %" : "Channel Partner %"}
+                label={isPartner ? "Your reward %" : "Paid Commission %"}
               >
                 <Input
                   type="number"

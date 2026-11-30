@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import re
 from typing import Optional
 
 from beanie import PydanticObjectId
@@ -55,11 +56,12 @@ async def list_custom_parties(
     actor: User = Depends(_require_admin_or_finance),
 ) -> CustomPartiesOverview:
     """List all custom parties with their current running balances and overall Khata totals."""
-    query = {"is_archived": False}
-    if q:
+    query: dict = {"is_archived": False}
+    if q and q.strip():
+        pattern = re.escape(q.strip())
         query["$or"] = [
-            {"name": {"$regex": q.strip(), "$options": "i"}},
-            {"phone": {"$regex": q.strip(), "$options": "i"}},
+            {"name": {"$regex": pattern, "$options": "i"}},
+            {"phone": {"$regex": pattern, "$options": "i"}},
         ]
     if category:
         query["category"] = category
@@ -68,10 +70,14 @@ async def list_custom_parties(
     party_ids = [str(p.id) for p in parties]
 
     # Batch read party accounts
-    accounts = await PartyAccount.find(
-        PartyAccount.party_type == PartyType.CUSTOM,
-        {"party_id": {"$in": party_ids}},
-    ).to_list()
+    accounts = (
+        await PartyAccount.find(
+            PartyAccount.party_type == PartyType.CUSTOM,
+            {"party_id": {"$in": party_ids}},
+        ).to_list()
+        if party_ids
+        else []
+    )
     account_map = {a.party_id: a for a in accounts}
 
     items: list[CustomPartyOut] = []

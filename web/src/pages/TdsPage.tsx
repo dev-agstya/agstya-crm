@@ -67,7 +67,7 @@ export default function TdsPage() {
     <div className="space-y-6">
       <PageHeader
         title="TDS Summary"
-        subtitle="Tax deducted at source by brokers when settling agency commissions."
+        subtitle="Tax deducted at source by brokers when settling received commissions."
         actions={<DateFilter value={period} onChange={setPeriod} />}
       />
 

@@ -104,6 +104,7 @@ export default function CustomPartiesPage() {
       });
       return res.data;
     },
+    placeholderData: (prev) => prev,
     ...liveQueryOptions,
   });
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  brokersApi, customersApi, policiesApi, usersApi,
+  brokersApi, customPartiesApi, customersApi, policiesApi, usersApi,
 } from "../api/endpoints";
 import { SearchSelect, type SearchSelectOption } from "./SearchSelect";
 
@@ -132,11 +132,12 @@ export function PartyPicker({ value, onChange, disabled = false }: {
     queryKey: ["party-search", term],
     enabled: term.length >= 2,
     queryFn: async (): Promise<Party[]> => {
-      const [cust, brokers, partners] = await Promise.all([
+      const [cust, brokers, partners, custom] = await Promise.all([
         customersApi.list({ q: term, page_size: 6 }),
         brokersApi.list({ active_only: 1 }),
         usersApi.list({ account_type: "channel_partner", q: term,
           page_size: 6 }),
+        customPartiesApi.list({ q: term }).catch(() => ({ data: { parties: [] } })),
       ]);
       const lc = term.toLowerCase();
       const out: Party[] = [];
@@ -151,6 +152,9 @@ export function PartyPicker({ value, onChange, disabled = false }: {
       for (const p of partners.data.items)
         out.push({ id: p.id, label: `${p.full_name} (${p.code})`,
           kind: "channel_partner", mobile: p.mobile ?? undefined });
+      for (const cp of (custom.data?.parties ?? []).slice(0, 6))
+        out.push({ id: cp.id, label: cp.name,
+          kind: "custom", mobile: cp.phone ?? undefined });
       return out;
     },
   });

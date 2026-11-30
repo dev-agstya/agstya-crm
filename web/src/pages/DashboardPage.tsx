@@ -469,7 +469,7 @@ function OwnerBoard({
             <StatCard
               label="Net profit"
               value={formatINR(s?.net_profit_mtd)}
-              hint="This month (agency minus partner reward)"
+              hint="This month (received minus paid commission)"
               tone={
                 (s?.net_profit_mtd ?? 0) > 0
                   ? "success"

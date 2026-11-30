@@ -269,7 +269,7 @@ class _Statement(FPDF):
         self.set_y(self.t_margin)
         self.font("B", 8.5)
         self.set_text_color(*BLACK)
-        title = _KIND_TITLE.get(self.data.get("kind"), "Statement")
+        title = _KIND_TITLE.get(self.data.get("kind") or self.data.get("section"), "Statement")
         self.cell(self.content_width * 0.6, 5,
                   f"{title} — {self.data.get('label', '')}")
         self.font("", 8)
@@ -297,7 +297,7 @@ class _Statement(FPDF):
 
         self.font("B", 13)
         self.set_text_color(*BLACK)
-        self.cell(left_w, 7, _KIND_TITLE.get(d.get("kind"), "Statement"),
+        self.cell(left_w, 7, _KIND_TITLE.get(d.get("kind") or d.get("section"), "Statement"),
                   new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
         self.font("", 7.5)
@@ -390,7 +390,7 @@ class _Statement(FPDF):
         self.ln(1.5)
         self.font("B", 9.2)
         self.set_text_color(*BLACK)
-        self.cell(self.content_width, 5.5, title.upper(),
+        self.cell(self.content_width, 5.5, title,
                   new_x=XPos.LMARGIN, new_y=YPos.NEXT)
         self.set_draw_color(*ACCENT)
         self.set_line_width(0.45)
@@ -570,35 +570,56 @@ def render_statement_pdf(data: dict) -> bytes:
 
 
 def _render_custom_party(pdf: _Statement, data: dict) -> None:
-    pdf.header_block(
-        data.get("name") or data.get("label") or "Custom Party",
-        subtitle=f"Category: {data.get('category', 'General')}",
-        contact=[f"Phone: {data.get('phone')}"] if data.get("phone") else [],
-    )
-    pdf.period_badge(data.get("period_label"))
-    balance = data.get("net_balance") or data.get("closing_balance") or 0
-    pdf.stat_tiles([
-        ("Total Given (You Gave)", pdf.money.plain(data.get("total_gave") or 0)),
-        ("Total Received (You Got)", pdf.money.plain(data.get("total_got") or 0)),
-        ("Net Balance", pdf.money.plain(balance)),
+    m = pdf.money
+    opening = data.get("opening_balance") or 0
+    total_gave = data.get("total_gave") or 0
+    total_got = data.get("total_got") or 0
+    balance = data.get("net_balance") if data.get("net_balance") is not None else (data.get("closing_balance") or 0)
+
+    pdf.tiles([
+        ("Opening Balance", m(opening), "before this period"),
+        ("Total Paid Out (Gave)", m(total_gave), "this period"),
+        ("Total Received (Got)", m(total_got), "this period"),
+        ("Net Balance", m(abs(balance)),
+         "they owe you" if balance > 0 else "you owe them" if balance < 0 else "settled"),
     ])
+
+    pdf.section("Khata Transactions")
+    widths = _scaled(pdf, [13, 32, 17, 14, 14, 16])
+    aligns = ["LEFT", "LEFT", "LEFT", "RIGHT", "RIGHT", "RIGHT"]
+    headings = ["Date", "Particulars", "Reference", "You Gave", "You Got", "Balance"]
+
     txns = data.get("transactions") or []
+    table_rows = [["", "Opening balance", "", "", "", m.signed(opening)]]
+    running = opening
+    for t in txns:
+        gave = t.get("gave") or 0
+        got = t.get("got") or 0
+        running = t.get("balance") if t.get("balance") is not None else (running + gave - got)
+        table_rows.append([
+            _date(t.get("date")),
+            str(t.get("note") or t.get("type") or "-"),
+            str(t.get("reference") or "-"),
+            m.plain(gave) if gave else "",
+            m.plain(got) if got else "",
+            m.signed(running),
+        ])
+
     if txns:
-        pdf.section("Khata Transactions")
-        widths = _scaled(pdf, [15, 30, 20, 15, 15, 15])
-        aligns = ["LEFT", "LEFT", "LEFT", "RIGHT", "RIGHT", "RIGHT"]
-        headings = ["Date", "Description", "Ref", "You Gave", "You Got", "Balance"]
-        table_rows = []
-        for t in txns:
-            table_rows.append([
-                pdf.dt(t["date"]),
-                t.get("note") or t.get("type", "—"),
-                t.get("reference") or "—",
-                pdf.money.plain(t.get("gave", 0)) if t.get("gave") else "—",
-                pdf.money.plain(t.get("got", 0)) if t.get("got") else "—",
-                pdf.money.signed(t.get("balance", 0)),
-            ])
+        _table(
+            pdf, headings, widths, aligns, table_rows,
+            totals=["", "Total", "", m.plain(total_gave), m.plain(total_got), m.signed(running)],
+        )
+    else:
         _table(pdf, headings, widths, aligns, table_rows)
+        pdf.muted("No transactions in this period.")
+
+    pdf.reconciliation([
+        ("Opening balance", m(opening)),
+        ("+ Paid Out (Gave)", m(total_gave)),
+        ("- Received (Got)", m(total_got)),
+        ("Closing balance", m(running)),
+    ])
 
     caption = ("Settled — account balance is zero" if balance == 0
                else "Recoverable by you (They owe you)" if balance > 0
@@ -716,9 +737,9 @@ def _partner_transactions_section(pdf: _Statement, data: dict) -> None:
 def _render_broker(pdf: _Statement, data: dict) -> None:
     m = pdf.money
     pdf.tiles([
-        ("Total Reward", m(data.get("total_reward")), "earned this period"),
-        ("Reward Received", m(data.get("reward_received")), "this period"),
-        ("Reward Pending to Collect", m(data.get("reward_pending")),
+        ("Received Comm.", m(data.get("total_reward")), "earned this period"),
+        ("Comm. Received", m(data.get("reward_received")), "this period"),
+        ("Pending to Collect", m(data.get("reward_pending")),
          "current, all-time"),
         ("TDS", m(data.get("total_tds")),
          f"withheld at {_tds_rate(data.get('tds_percent'))}"),
@@ -732,7 +753,7 @@ def _render_broker(pdf: _Statement, data: dict) -> None:
     aligns = ["LEFT", "LEFT", "LEFT", "LEFT", "LEFT",
               "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT"]
     headings = ["Date", "Policy No", "Type", "Customer", "Channel Partner",
-                "Premium", "Reward Base", "Rate", "Reward", "TDS", "Net Profit"]
+                "Premium", "Comm. Base", "Rate", "Rec. Comm.", "TDS", "Net Profit"]
 
     rows: list[list[str]] = []
     for r in data.get("policies") or []:

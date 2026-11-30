@@ -302,6 +302,7 @@ export const documentsApi = {
 export const insurersApi = {
   list: (params: ListParams = {}) =>
     api.get<Page<Insurer>>(`/api/insurers${qs(params)}`),
+  get: (id: string) => api.get<Insurer>(`/api/insurers/${id}`),
   // Short name is unique — the form checks while you type, like broker codes.
   shortNameAvailable: (short_name: string, exclude_id?: string) =>
     api.get<{ short_name: string; available: boolean }>(

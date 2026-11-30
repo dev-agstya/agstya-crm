@@ -28,18 +28,16 @@ export default function InsurerFormPage() {
   const editing = !!id;
 
   const [form, setForm] = useState({ ...EMPTY });
-  const [loaded, setLoaded] = useState(!editing);
 
   const list = useQuery({
-    queryKey: ["insurers", "all-for-edit"],
-    enabled: editing,
-    queryFn: async () =>
-      (await insurersApi.list({ page_size: 200, active_only: 0 })).data,
+    queryKey: ["insurers", "detail", id],
+    enabled: editing && !!id,
+    queryFn: async () => (await insurersApi.get(id!)).data,
   });
-  const record: Insurer | undefined = list.data?.items.find((i) => i.id === id);
+  const record: Insurer | undefined = list.data;
 
   useEffect(() => {
-    if (loaded || !record) return;
+    if (!record) return;
     setForm({
       name: record.name,
       short_name: record.short_name || "",
@@ -47,8 +45,7 @@ export default function InsurerFormPage() {
       email: record.email || "",
       phone: (record.phone || "").replace(/\D/g, "").slice(-10),
     });
-    setLoaded(true);
-  }, [loaded, record]);
+  }, [record]);
 
   const [nameState, setNameState] = useState<
     "idle" | "checking" | "ok" | "taken"
