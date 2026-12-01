@@ -82,8 +82,8 @@ import BanksPage from "./pages/BanksPage";
 import BankAccountFormPage from "./pages/finance/BankAccountFormPage";
 import BankTransferPage from "./pages/finance/BankTransferPage";
 import BankStatementPage from "./pages/finance/BankStatementPage";
-import QuotesPage from "./pages/quotes/QuotesPage";
-import QuoteDetailPage from "./pages/quotes/QuoteDetailPage";
+// import QuotesPage from "./pages/quotes/QuotesPage";
+// import QuoteDetailPage from "./pages/quotes/QuoteDetailPage";
 import {
   PortalPoliciesPage, PortalPolicyDetailPage,
 } from "./pages/portal/PortalPoliciesPage";
@@ -121,12 +121,17 @@ function Protected({ children }: { children: JSX.Element }) {
 // a URL can be typed directly — so every gated route is also enforced here. The
 // gate comes from lib/access.ts (same source the sidebar uses). Denied users are
 // bounced to the Dashboard (visible to every account) with a notice.
+let lastDeniedToastAt = 0;
+
 function Guard({ path, children }: { path: string; children: JSX.Element }) {
   const { user, has } = useAuth();
   const gate = gateForPath(path);
   const ok = !gate || canAccess(gate, user?.account_type, has);
   useEffect(() => {
-    if (!ok) toast.error("You don't have access to that page.");
+    if (!ok && Date.now() - lastDeniedToastAt > 500) {
+      lastDeniedToastAt = Date.now();
+      toast.error("You don't have access to that page.");
+    }
   }, [ok]);
   if (!ok) return <Navigate to="/dashboard" replace />;
   return children;
@@ -232,15 +237,15 @@ export default function App() {
           <Route path="/insurers"
             element={<Guard path="/insurers"><InsurersPage /></Guard>} />
           <Route path="/insurers/new"
-            element={<Guard path="/insurers"><InsurerFormPage /></Guard>} />
+            element={<Guard path="/insurers/new"><InsurerFormPage /></Guard>} />
           <Route path="/insurers/:id/edit"
-            element={<Guard path="/insurers"><InsurerFormPage /></Guard>} />
+            element={<Guard path="/insurers/:id/edit"><InsurerFormPage /></Guard>} />
           <Route path="/brokers"
             element={<Guard path="/brokers"><BrokersPage /></Guard>} />
           <Route path="/brokers/new"
-            element={<Guard path="/brokers"><BrokerFormPage /></Guard>} />
+            element={<Guard path="/brokers/new"><BrokerFormPage /></Guard>} />
           <Route path="/brokers/:id/edit"
-            element={<Guard path="/brokers"><BrokerFormPage /></Guard>} />
+            element={<Guard path="/brokers/:id/edit"><BrokerFormPage /></Guard>} />
           <Route path="/organization"
             element={<Guard path="/organization"><MyOrganizationPage /></Guard>} />
           <Route path="/organization/roles/new"
@@ -402,10 +407,10 @@ export default function App() {
             element={<Guard path="/insurance/policy-types">
               <PolicyTypesPage /></Guard>} />
           <Route path="/insurance/policy-types/new"
-            element={<Guard path="/insurance/policy-types">
+            element={<Guard path="/insurance/policy-types/new">
               <AddPolicyTypePage /></Guard>} />
           <Route path="/insurance/policy-types/:id"
-            element={<Guard path="/insurance/policy-types">
+            element={<Guard path="/insurance/policy-types/:id">
               <PolicyTypeFormPage /></Guard>} />
           <Route path="/documents"
             element={<Guard path="/documents"><DocumentsPage /></Guard>} />
@@ -419,10 +424,13 @@ export default function App() {
               `locked: true` in lib/access.ts is the whole of turning it back
               on. /claims/:id is caught by lockedFeatureAt()'s prefix match, so
               an old bookmark is told the feature is paused rather than 404'd. */}
+          {/* PAUSED 2026-12-01 (owner): Quote Requests hidden until channel
+              partner login is re-enabled.
           <Route path="/quotes"
             element={<Guard path="/quotes"><QuotesPage /></Guard>} />
           <Route path="/quotes/:id"
             element={<Guard path="/quotes"><QuoteDetailPage /></Guard>} />
+          */}
           {/* Partner Notices is PAUSED (owner 2026-09-12), same arrangement
               as Claims / Third Party Services: the nav entry carries
               `locked: true` in lib/access.ts and no <Route> renders the

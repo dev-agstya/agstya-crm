@@ -747,7 +747,7 @@ export default function PolicyFormPage() {
           {/* Document Uploads (in left column) */}
           <div className="rounded-control border border-line/60 bg-slate-50/40 p-4">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
-              5. Policy Documents & Uploads
+              4. Policy Documents & Uploads
             </h3>
             <FormField label="Policy PDF document" required>
               <FileUpload
@@ -767,7 +767,7 @@ export default function PolicyFormPage() {
           {/* Settlements & Commission Rates */}
           <div className="rounded-control border border-line/60 bg-slate-50/40 p-4">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
-              4. Premium Settlement & Commission Rates
+              5. Premium Settlement & Commission Rates
             </h3>
             <div className="space-y-4">
               <FormField

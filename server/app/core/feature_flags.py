@@ -52,9 +52,12 @@ def partner_can_sign_in(user, settings_doc=None) -> bool:
     """
     if user.account_type != AccountType.CHANNEL_PARTNER:
         return True
-    if not portal_globally_enabled(settings_doc):
-        return False
-    return bool(getattr(user, "portal_access", False))
+    # PAUSED 2026-12-01 (owner): channel partner login is paused; only
+    # employee and admin (owner) accounts can sign in for now.
+    return False
+    # if not portal_globally_enabled(settings_doc):
+    #     return False
+    # return bool(getattr(user, "portal_access", False))
 
 
 def partner_portal_blocked(user, settings_doc=None) -> bool:

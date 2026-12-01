@@ -92,7 +92,7 @@ export default function BankTransferPage() {
             placeholder="Choose an account"
           />
         </FormField>
-        <FormField label="Amount (Rs)" required>
+        <FormField label="Amount (₹)" required>
           <Input
             type="number"
             value={amount}

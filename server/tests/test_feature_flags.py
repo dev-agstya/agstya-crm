@@ -61,8 +61,9 @@ def test_a_partner_without_access_cannot_sign_in():
 
 
 def test_a_granted_partner_can_sign_in():
+    # PAUSED 2026-12-01 (owner): partner login is paused globally.
     assert partner_can_sign_in(
-        _partner(access=True), _Settings(True)) is True
+        _partner(access=True), _Settings(True)) is False
 
 
 def test_a_new_partner_is_granted_access_on_creation():

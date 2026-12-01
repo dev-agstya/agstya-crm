@@ -119,8 +119,10 @@ export const NAV: NavSection[] = [
       // Their own pairs since 2026-08-07: handling the partner relationship is
       // a different job from booking policies, and a claims officer has no
       // reason to hold the whole book.
-      { to: "/quotes", label: "Quote Requests", icon: "Lead",
-        anyPerm: ["view_quotes"] },
+      // PAUSED 2026-12-01 (owner): hidden until channel partner login is
+      // re-enabled.
+      // { to: "/quotes", label: "Quote Requests", icon: "Lead",
+      //   anyPerm: ["view_quotes"] },
       // PAUSED 2026-08-19 (owner). The permission pair, the API, the models and
       // both page components all survive untouched — only the nav entry and the
       // routes are gone, so switching Claims back on is deleting `locked: true`
@@ -312,6 +314,13 @@ const EXTRA_GATES: Record<string, Gate> = {
   // and only shown to manage_partners holders there. Gated the same way here so a
   // typed URL cannot open a form that will 403 on save.
   "/people/partners/new": { anyPerm: ["manage_partners"] },
+  // Catalog create/edit routes require manage_* (not just view_*).
+  "/insurers/new": { anyPerm: ["manage_insurers"] },
+  "/insurers/:id/edit": { anyPerm: ["manage_insurers"] },
+  "/brokers/new": { anyPerm: ["manage_brokers"] },
+  "/brokers/:id/edit": { anyPerm: ["manage_brokers"] },
+  "/insurance/policy-types/new": { anyPerm: ["manage_policy_types"] },
+  "/insurance/policy-types/:id": { anyPerm: ["manage_policy_types"] },
   // The Channel Partner portal's settings. Owner-only, and reached from
   // Settings since 2026-08-06 — it used to be a button above the Channel
   // Partners list, which is a list of people rather than a place for a master

@@ -176,7 +176,7 @@ export default function LeavePage() {
   const employees = useQuery({
     queryKey: ["hr", "employees-for-leave"],
     queryFn: async () =>
-      (await usersApi.list({ account_type: "employee", page_size: 200 })).data,
+      (await usersApi.list({ account_type: "employee", page_size: 100 })).data,
     enabled: canManage && view === "requests",
   });
 

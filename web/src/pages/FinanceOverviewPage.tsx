@@ -51,7 +51,7 @@ function metricsFor(kind: TopKind, p: TopPerformer): { label: string; value: str
     { label: "Policies", value: String(p.policies) },
     { label: "Accrual profit", value: formatINR(p.profit) },
     { label: "Rewards earned", value: formatINR(p.agency_reward) },
-    { label: "Avg reward %", value: pct(p.agency_reward, p.premium) },
+    { label: "Avg reward % (of gross)", value: pct(p.agency_reward, p.premium) },
   ];
   if (kind === "partner") return [
     { label: "Policies", value: String(p.policies) },
@@ -63,12 +63,12 @@ function metricsFor(kind: TopKind, p: TopPerformer): { label: string; value: str
   if (kind === "broker") return [
     { label: "Policies", value: String(p.policies) },
     { label: "Rewards earned", value: formatINR(p.agency_reward) },
-    { label: "Avg reward %", value: pct(p.agency_reward, p.premium) },
+    { label: "Avg reward % (of gross)", value: pct(p.agency_reward, p.premium) },
     { label: "Accrual profit", value: formatINR(p.profit) },
   ];
   return [ // category
     { label: "Policies", value: String(p.policies) },
-    { label: "Avg reward %", value: pct(p.agency_reward, p.premium) },
+    { label: "Avg reward % (of gross)", value: pct(p.agency_reward, p.premium) },
     { label: "Accrual profit", value: formatINR(p.profit) },
   ];
 }
@@ -585,7 +585,7 @@ export default function FinanceOverviewPage() {
               <div>
                 <p className="text-sm font-medium text-slate-600">Pending to Pay</p>
                 <p className="mt-1 text-xl font-semibold tabular-nums text-red-600">
-                  {d.pending.to_pay > 0 ? "−" : ""}{formatINR(d.pending.to_pay)}
+                  {formatINR(d.pending.to_pay)}
                 </p>
               </div>
               <Button variant="ghost" size="icon" onClick={() => setPendingModal("pay")}

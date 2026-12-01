@@ -33,6 +33,7 @@ import {
 } from "../components/TargetProgress";
 import { PunchTile } from "../components/hr/PunchTile";
 import { useAuth } from "../store/auth";
+import { canAccess, type Gate } from "../lib/access";
 import PortalHome from "./portal/PortalHome";
 import { formatINR, formatMonthYear, initials } from "../lib/format";
 import { liveQueryOptions } from "../lib/live";
@@ -266,7 +267,7 @@ function GrowthCard({ s }: { s?: DashboardStats }) {
               ) : (
                 <TrendingDown className="h-4 w-4" />
               )}
-              {Math.abs(pct as number)}%
+              {(pct as number) > 0 ? `+${pct}` : pct}%
             </>
           ) : (
             "—"
@@ -302,39 +303,56 @@ function GrowthCard({ s }: { s?: DashboardStats }) {
 }
 
 function QuickActions({ go }: { go: (to: string) => void }) {
-  const actions = [
+  const { user, has } = useAuth();
+  const allActions: Array<{
+    label: string;
+    desc: string;
+    to: string;
+    icon: typeof FilePlus2;
+    primary?: boolean;
+    gate: Gate;
+  }> = [
     {
       label: "Book Policy",
       desc: "Add a new policy",
       to: "/policies/new",
       icon: FilePlus2,
       primary: true,
+      gate: { anyPerm: ["manage_policies"] },
     },
     {
       label: "Add Customer",
       desc: "Save client details",
       to: "/customers/new",
       icon: UserPlus,
+      gate: { anyPerm: ["manage_customers"] },
     },
     {
       label: "Record Payment",
       desc: "Log money in or out",
       to: "/finance/transactions/new",
       icon: IndianRupee,
+      gate: { anyPerm: ["manage_transactions"] },
     },
     {
       label: "Check Renewals",
       desc: "Policies due soon",
       to: "/renewals",
       icon: RefreshCw,
+      gate: { anyPerm: ["view_renewals"] },
     },
     {
       label: "Finance Reports",
       desc: "Monthly summaries",
       to: "/finance/reports",
       icon: BarChart3,
+      gate: { anyPerm: ["view_reports"] },
     },
   ];
+  const actions = allActions.filter((a) =>
+    canAccess(a.gate, user?.account_type, has),
+  );
+  if (actions.length === 0) return null;
 
   return (
     <div className="space-y-2.5">

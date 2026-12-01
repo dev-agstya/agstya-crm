@@ -137,7 +137,8 @@ export function RateRulesPanel({ broker, canManage, onClose }: {
       <div className="mb-3 flex items-center justify-between">
         <p className="text-sm font-semibold text-slate-700">
           Rate card — <span className="tracking-wider">{broker.short_code}</span>
-          <span className="ml-2 text-xs font-normal text-slate-500">
+          {" · "}
+          <span className="text-xs font-normal text-slate-500">
             {broker.name}</span>
         </p>
         <button className="text-xs font-medium text-slate-500 hover:text-slate-700"

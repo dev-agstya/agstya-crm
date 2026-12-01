@@ -145,7 +145,8 @@ def test_a_partner_needs_every_gate_open():
     """The master switch AND their own flag — see tests/test_feature_flags.py,
     which owns the gates in detail."""
     ok = _U(AccountType.CHANNEL_PARTNER, True)
-    assert partner_can_sign_in(ok, _S(True))
+    # PAUSED 2026-12-01 (owner): partner login is paused globally.
+    assert not partner_can_sign_in(ok, _S(True))
     assert not partner_can_sign_in(
         _U(AccountType.CHANNEL_PARTNER, False), _S(True))
     assert not partner_can_sign_in(ok, _S(False))

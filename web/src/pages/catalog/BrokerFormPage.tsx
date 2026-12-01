@@ -142,8 +142,14 @@ export default function BrokerFormPage() {
     onError: (e) => toast.error(apiError(e)),
   });
 
+  const tdsNum = f.tds_pct === "" ? null : parseFloat(f.tds_pct);
+  const tdsOk =
+    tdsNum !== null && !Number.isNaN(tdsNum) && tdsNum >= 0 && tdsNum <= 100;
+  const mobileOk = f.reg_mobile === "" || /^\d{10}$/.test(f.reg_mobile);
+  const formValid = !!f.name.trim() && codeOk && tdsOk && mobileOk;
+
   const submit = () => {
-    if (!f.name.trim() || !codeOk) return;
+    if (!formValid) return;
     save.mutate();
   };
 
@@ -157,7 +163,7 @@ export default function BrokerFormPage() {
       onSubmit={submit}
       submitLabel="Save"
       submitting={save.isPending}
-      disabled={!f.name.trim() || !codeOk}
+      disabled={!formValid}
       loading={editing && list.isLoading}
       notFound={editing && !list.isLoading && !record}
       secondaryAction={
@@ -271,10 +277,16 @@ export default function BrokerFormPage() {
               type="number"
               step="0.01"
               min="0"
+              max="100"
               value={f.tds_pct}
               placeholder="e.g. 2"
               onChange={(e) => set("tds_pct", e.target.value)}
             />
+            {f.tds_pct !== "" && !tdsOk && (
+              <span className="mt-1 block text-xs font-medium text-destructive">
+                Enter a TDS % between 0 and 100.
+              </span>
+            )}
           </FormField>
           <FormField label="Account / login id">
             <Input
@@ -302,6 +314,11 @@ export default function BrokerFormPage() {
                 }
               />
             </div>
+            {f.reg_mobile !== "" && !mobileOk && (
+              <span className="mt-1 block text-xs font-medium text-destructive">
+                Enter a valid 10-digit mobile number.
+              </span>
+            )}
           </FormField>
         </div>
 
